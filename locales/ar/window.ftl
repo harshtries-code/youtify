@@ -1,0 +1,55 @@
+### App interface.
+
+window-update-ready = التحديث جاهز
+
+ui-off = متوقف
+ui-none = لا شيء
+ui-normal = عادي
+ui-quiet = هادئ
+ui-crossfeed-light = خفيف
+ui-crossfeed-medium = متوسط
+ui-crossfeed-strong = قوي
+ui-mode-light = فاتح
+ui-mode-dark = داكن
+ui-system = النظام
+ui-theme = السمة
+ui-from-file = من ملف
+window-minimize = تصغير
+window-maximize = تكبير
+window-restore = استعادة
+window-tray-hide = إخفاء Youtify
+window-tray-show = إظهار Youtify
+window-quit = إنهاء
+window-update-available = يتوفّر تحديث
+window-release-available = يتوفّر الإصدار { $version } من ytm-rs
+window-update-to = أعد التشغيل للتحديث إلى ytm-rs { $version }
+window-release-notes-github = ملاحظات الإصدار الكاملة على GitHub
+window-current-version = الإصدار الذي تستخدمه حالياً.
+window-loading-notes = جارٍ تحميل ملاحظات الإصدار…
+window-later = لاحقاً
+window-updated = تم التحديث إلى { $version }
+window-what-changed = إليك ما تغيّر.
+# Last in the card shown after updating, for the changes it leaves out.
+window-more-changes = { $count ->
+    [zero] + { $count } تغيير إضافي
+    [one] + تغيير واحد إضافي
+    [two] + تغييران إضافيان
+    [few] + { $count } تغييرات إضافية
+    [many] + { $count } تغييراً إضافياً
+   *[other] + { $count } تغيير إضافي
+}
+window-dismiss = تجاهل
+window-all-notes = عرض كل الملاحظات
+window-got-it = حسناً
+window-installed-when-closed = الإصدار { $version } جاهز، وسيُثبّت عند إغلاق التطبيق.
+window-keyboard-volume-up = رفع مستوى الصوت
+window-keyboard-volume-down = خفض مستوى الصوت
+widget-pin-playlist = تثبيت قائمة التشغيل
+widget-unpin-playlist = إلغاء تثبيت قائمة التشغيل
+widget-show-in-folder = إظهار في المجلد
+widget-delete-download = حذف من مجلد التنزيلات
+palette-pages = الصفحات
+palette-actions = الإجراءات
+palette-title = لوحة الأوامر
+palette-search = البحث في الصفحات والإعدادات وقوائم التشغيل والإجراءات
+palette-search-for = البحث عن «{ $query }»

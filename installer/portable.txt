@@ -1,0 +1,5 @@
+While this file sits next to youtify.exe, Youtify keeps settings and caches in
+the "data" folder here. Keep that folder private.
+
+Remove this marker to use the normal location (%APPDATA%\youtify) instead.
+Switching locations does not copy your settings between them.

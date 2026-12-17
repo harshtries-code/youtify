@@ -1,0 +1,54 @@
+{
+  "id": "youtube",
+  "name": "YouTube",
+  "creators": [
+    "youtify"
+  ],
+  "blurb": "YouTube's own look: flat near-black, red accent, rounder thumbnails.",
+  "source": "youtify",
+  "accent": "#ff0033",
+  "background": {
+    "mode": "solid",
+    "solid": "#0f0f0f",
+    "solid_light": "#f9f9f9",
+    "np_dim": 0.85,
+    "scrim": 0.3
+  },
+  "lyrics": {
+    "rem": 16,
+    "opacity_transition": {
+      "secs": 0.195
+    },
+    "blur_transition": {
+      "secs": 0.35
+    }
+  },
+  "cover": {
+    "radius": 12,
+    "shadow": 0.55,
+    "shadow_blur": 60
+  },
+  "now_playing": {
+    "title_align": "left",
+    "title_px": 28,
+    "artist_px": 17
+  },
+  "chrome": {
+    "bar_height": 86,
+    "bar_radius": 18,
+    "bar_margin": [
+      14,
+      14
+    ]
+  },
+  "app": {
+    "page_bg": "solid",
+    "sidebar": "solid",
+    "bar_alpha": 0.55,
+    "card_radius": 12,
+    "thumb_radius": 12,
+    "panel_radius": 14,
+    "search_radius": 21,
+    "text_dim": "#aaaaaa"
+  }
+}

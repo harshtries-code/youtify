@@ -1,0 +1,150 @@
+[package]
+name = "youtify"
+version = "0.4.2"
+edition = "2024"
+license = "GPL-3.0-only"
+description = "Native YouTube, YouTube Music and Spotify client"
+
+[features]
+default = ["mpv-hw"]
+mpv-hw = ["dep:libmpv", "dep:libmpv-sys", "dep:bitbag", "dep:crossbeam", "dep:parking_lot", "dep:glow", "dep:egui_glow"]
+
+[dependencies]
+anyhow = "1.0.104"
+base64 = "0.22.1"
+bytes = "1.12.1"
+crossbeam-channel = "0.5.17"
+# Hardware video tier for the YouTube watch page (libmpv render API into
+# egui-glow, proven in spikes/mpv-probe). Off by default: the app then
+# needs no libmpv at build or run time. On: needs a libmpv build beside
+# the vendor dir in spikes/mpv-probe/vendor (see build.rs) and
+# libmpv-2.dll next to the executable at run time.
+libmpv = { git = "https://github.com/xenon/libmpv-rs", branch = "update-to-v0.39.0", features = ["render"], optional = true }
+libmpv-sys = { git = "https://github.com/xenon/libmpv-rs", branch = "update-to-v0.39.0", features = [], optional = true }
+bitbag = { version = "0.3", optional = true }
+crossbeam = { version = "0.8", optional = true }
+parking_lot = { version = "0.12", optional = true }
+glow = { version = "0.17", optional = true }
+egui_glow = { version = "0.37", optional = true }
+directories = "6.0.0"
+discord-rich-presence = "1.1.0"
+eframe = { version = "0.37", default-features = false, features = ["glow", "wgpu_no_default_features", "default_fonts", "system_fonts", "links", "clipboard", "accesskit", "persistence"] }
+egui = { version = "0.37.0", features = ["monochrome_emoji_fonts"] }
+futures-util = { version = "0.3.34", default-features = false, features = ["std", "sink"] }
+egui_extras = { version = "0.37.0", default-features = false, features = ["image"] }
+env_logger = { version = "0.11.11", default-features = false, features = ["humantime"] }
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+localzone = "0.3.1"
+log = "0.4.34"
+memmap2 = "0.9.11"
+raw-window-handle = "0.6"
+reqwest = { version = "0.12", default-features = false, features = ["default-tls", "gzip", "json", "socks"] }
+rubato = "5.1.0"
+rodio = { version = "0.22.2", default-features = false, features = ["playback", "symphonia-aac", "symphonia-isomp4", "symphonia-mp3"] }
+rquickjs = "0.14.0"
+roxmltree = "0.21.1"
+serde = { version = "1.0.229", features = ["derive"] }
+skrifa = "0.44.0"
+# Music videos: YouTube's H.264, decoded on the CPU. Built from source; faster with nasm installed.
+openh264 = "0.8"
+sha1 = "0.10.7"
+sha2 = "0.10.9"
+hmac = "0.12.1"
+serde_json = "1.0.151"
+souvlaki = "0.8.3"
+tao = "0.37.1"
+tokio = { version = "1.53.2", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util", "fs"] }
+wry = "0.57.0"
+rfd = "0.17.2"
+tray-icon = "0.26.1"
+url = "2.5.8"
+# The opt-in renderer: Vulkan (renderer.rs).
+wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan"] }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "native-tls"] }
+mp4ameta = "0.13.0"
+# Tags of Opus downloads (Vorbis comments in Ogg), and the Ogg pages they are written in.
+lofty = "0.25.5"
+ogg = "0.9.2"
+md-5 = "0.10"
+unicode-normalization = "0.1.26"
+symphonia = { version = "0.5.5", default-features = false, features = ["mkv", "ogg", "aac"] }
+mpeg2ts-reader = "0.18.2"
+rusty-opus = "1.0.2"
+unicode-bidi = "0.3"
+# Cutting the tray menu's song line between letters a reader sees as one (tray.rs).
+unicode-segmentation = "1.13.3"
+# System-wide media shortcuts (hotkeys.rs).
+global-hotkey = "0.9"
+# The interface in the listener's language, from locales/, built in (i18n.rs).
+fluent-templates = "0.15.1"
+# The system's languages, for the default one.
+sys-locale = "0.3.2"
+# The lyrics cache's files (lyrics_cache.rs); already built for zip.
+flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs"] }
+# Node.js for yt-dlp, fetched when a song first needs it (node.rs): the binary out of
+# nodejs.org's .zip for Windows.
+zip = { version = "9.8.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+# AirPlay speakers (airplay.rs): finding them on the network (only with Settings ›
+# Network › Allow local network scan on).
+mdns-sd = "0.22.0"
+# Chromecast speakers' control channel is TLS (chromecast.rs); already here for reqwest.
+native-tls = "0.2"
+# AirPlay 2's transient pairing (SRP over RFC 5054's 3072-bit group) and its
+# encryption (airplay/pair.rs).
+num-bigint = "0.4.8"
+hkdf = "0.12.4"
+chacha20poly1305 = "0.10.1"
+getrandom = "0.3.4"
+# AirPlay 2's requests and answers are binary plists (airplay/ap2.rs).
+plist = "1.10.4"
+
+# Recognize song (recognize/): Shazam's signature, and its request's IDs.
+realfft = "3.5"
+crc32fast = "1.5.2"
+uuid = { version = "1.27", features = ["v4"] }
+
+[target.'cfg(windows)'.dependencies]
+# Audio and navigation events from the WebView2 runtime already used by wry.
+webview2-com = "0.39.1"
+# Windows Credential Manager, for the Google and Spotify sign-ins.
+keyring = { version = "3.6.3", features = ["windows-native"] }
+windows = { version = "0.62.2", features = ["Data_Xml_Dom", "Foundation", "UI_Notifications", "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Diagnostics_Debug", "Win32_System_IO", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Pipes", "Win32_System_Power", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_Controls", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+# Windows loopback capture for song recognition.
+cpal = "0.18.2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+# Unwind, not abort: a panic while handling one request (in a library or a parser)
+# must fail that request, not close the app.
+panic = "unwind"
+
+# Keep debug builds usable: optimize dependencies (decoders, egui) even in dev.
+[profile.dev.package."*"]
+opt-level = 2
+
+[dev-dependencies]
+egui_system_font_provider = "0.37.0"
+# Paused time: a stalled download's 20 s pass at once in tests.
+tokio = { version = "1.53.2", features = ["test-util"] }
+
+[build-dependencies]
+winresource = "0.1.31"
+
+# egui's text layout with one change for right-to-left text (#141): see the ytm-rs notes
+# in vendor/epaint/src/text/text_layout.rs. Emoji (😀, ❤️, 1️⃣) are drawn by a color emoji
+# font wherever it is in the fallback order, and plain symbols (♥ ▶ ✔) keep their text
+# font; a font that maps a char it has no outline or bitmap for is skipped: see the
+# ytm-rs notes in vendor/epaint/src/text/family.rs and font_face.rs. Its font atlas is at
+# most 4096 px wide: see the ytm-rs note in vendor/epaint/src/text/glyph_atlas.rs.
+# On Windows, detaching removes the seek handler too, so turning the media controls off
+# and on doesn't stack them (#884): see the ytm-rs note in vendor/souvlaki/src/platform/windows/mod.rs.
+# Patched Windows event handling and title bar behavior.
+[patch.crates-io]
+epaint = { path = "vendor/epaint" }
+souvlaki = { path = "vendor/souvlaki" }
+winit = { path = "vendor/winit" }

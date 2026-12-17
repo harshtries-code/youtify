@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-layout'">
+<style>
+  body { margin: 0; background: #121212; }
+  main { position: fixed; inset: 0; display: grid; place-items: center;
+         border: 10px solid #d3434a; background: linear-gradient(120deg, #1d3155, #ab4958); }
+  .passed main { border-color: #44e2ba; }
+  #scroll-fixture { position: fixed; left: -400px; width: 160px; height: 80px;
+                    overflow-y: auto; scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+  #scroll-fixture div { height: 123px; scroll-snap-align: start; }
+  h1 { color: white; font: 600 21px system-ui; visibility: hidden;
+       animation: reveal 0s 14s forwards; }
+  button { position: absolute; right: 12px; top: 50%; }
+  @keyframes reveal { to { visibility: visible } }
+</style>
+<main><button aria-label="Next shelf">›</button><h1>Offline layout test</h1></main>
+<div id="scroll-fixture"><div></div><div></div><div></div></div>
+<script nonce="layout">
+  // Only turn the border green if the browser accepts a position between
+  // snap points, keeps it after release, and ignores zoom and horizontal input.
+  const panel = document.getElementById("scroll-fixture");
+  function wheel(options) {
+    return panel.firstElementChild.dispatchEvent(new WheelEvent("wheel", {
+      bubbles: true, cancelable: true, deltaY: 37, ...options
+    }));
+  }
+  const near = y => Math.abs(panel.scrollTop - y) < 1;
+  const poll = setInterval(() => {
+    if (wheel({})) return;
+    clearInterval(poll);
+    if (!near(37) || !wheel({ctrlKey:true}) || !wheel({deltaX:80})) return;
+    setTimeout(() => {
+      if (near(37) && !wheel({deltaY:-13}) && near(24)) document.body.classList.add("passed");
+    }, 600);
+  }, 100);
+  setTimeout(() => clearInterval(poll), 10000);
+</script>

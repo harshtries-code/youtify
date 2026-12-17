@@ -1,0 +1,40 @@
+/target
+
+installer/Output/
+.claude/
+
+server/target/
+server/smoke/target/
+server/build/
+server/.wrangler/
+server/node_modules/
+.playwright-cli/
+target-bisect/
+result
+/.wrangler/
+
+# Vendored libmpv dev build for the mpv-hw feature (spike; do not commit the dll)
+spikes/mpv-probe/vendor/
+libmpv-2.dll
+
+# Local work notes, machine-specific reports and generated test captures
+/AGENTS.md
+/tasks/
+/docs/*.csv
+/docs/youtify-verification.md
+/docs/youtube-parity-plan.md
+/docs/service-themes-and-lifecycle.md
+
+# Credentials and local tool state
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+**/node_modules/
+**/target/
+**/.wrangler/
+*.log
+*.pfx
+*.pem
+*.key

@@ -1,0 +1,293 @@
+name: Release
+
+# Manual Windows x64 installers and portable archives.
+
+on:
+  workflow_dispatch:
+    inputs:
+      nightly:
+        description: "Publish a nightly from this branch"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  # What goes into the downloads: the code, assets, build and packaging. Only changes
+  # here make a nightly, or appear in its notes; the site, docs, Markdown, the worker in
+  # server/, .github and the like don't change the app.
+  APP_PATHS: "src assets build.rs Cargo.toml Cargo.lock vendor installer :(exclude)*.md"
+
+jobs:
+  # The version to build, and for a nightly its build number, or whether there's
+  # nothing new to build one from.
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      nightly: ${{ steps.v.outputs.nightly }}
+      skip: ${{ steps.v.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - id: v
+        env:
+          NIGHTLY: ${{ github.event_name == 'schedule' || inputs.nightly == true }}
+        # See the script for how the version is picked.
+        run: bash .github/scripts/nightly-version.sh
+
+  # Code signing: tagged releases are signed through SignPath (free for open source,
+  # certificate by SignPath Foundation; see CODE_SIGNING.md). The app exe is signed
+  # right after the build, so the installer and the portable zip both carry the signed
+  # one, then the setup exe is signed too. Each file is uploaded as an artifact, sent to
+  # SignPath, and the signed copy replaces it. Nightlies are never signed: every
+  # release-signing request has to be approved by hand in SignPath. Signing needs the
+  # secret SIGNPATH_API_TOKEN and the variables SIGNPATH_ORGANIZATION_ID and (optionally)
+  # SIGNPATH_PROJECT_SLUG, and the artifact configurations in .signpath/. Without the
+  # SIGNPATH_ORGANIZATION_ID variable, nothing is signed and the build is as it was.
+  windows:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    runs-on: windows-latest
+    name: Windows x64
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      YTM_VERSION: ${{ needs.prepare.outputs.version }}
+      YTM_LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+      YTM_LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
+      # Whether to sign: a tagged release, not a nightly, with SignPath set up.
+      SIGN: ${{ needs.prepare.outputs.nightly == '' && github.ref_type == 'tag' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check versions match
+        shell: bash
+        run: |
+          cargo_ver=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          iss_ver=$(grep -m1 '#define AppVersion' installer/youtify.iss | cut -d'"' -f2)
+          echo "Cargo.toml $cargo_ver, youtify.iss $iss_ver"
+          [ "$cargo_ver" = "$iss_ver" ] || { echo "version mismatch"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$cargo_ver" ]; then
+            echo "tag $GITHUB_REF_NAME does not match v$cargo_ver"; exit 1
+          fi
+
+      - name: Get libmpv (x64)
+        run: |
+          New-Item -ItemType Directory -Force spikes\mpv-probe\vendor\mpv-dev-x86_64 | Out-Null
+          curl.exe -sL -o "$env:RUNNER_TEMP\mpv-dev.7z" "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261208/mpv-dev-x86_64-20261208-git-afd386480c.7z"
+          if ($LASTEXITCODE) { exit 1 }
+          $hash = (Get-FileHash "$env:RUNNER_TEMP\mpv-dev.7z" -Algorithm SHA256).Hash
+          if ($hash -ne "D538B2FA4CB23CCCBC8CACBA2971C6D44CE3B04087503A72EA9EAF3A8FEC256D") { throw "libmpv download hash mismatch: $hash" }
+          & 7z x -y "-ospikes\mpv-probe\vendor\mpv-dev-x86_64" "$env:RUNNER_TEMP\mpv-dev.7z" | Out-Null
+          if ($LASTEXITCODE) { exit 1 }
+          if (-not (Test-Path spikes\mpv-probe\vendor\mpv-dev-x86_64\libmpv-2.dll)) { throw "libmpv extract incomplete" }
+
+      - name: Build Youtify
+        run: cargo build --release --locked
+
+      # The exe will not start without libmpv beside it: stage the dll
+      # where the installer script and the portable zip find it.
+      - name: Stage libmpv beside the exe (x64)
+        run: Copy-Item spikes\mpv-probe\vendor\mpv-dev-x86_64\libmpv-2.dll "target\release\libmpv-2.dll" -Force
+
+      # Sign the app exe before the installer and the portable zip are built from it.
+      # SignPath hands back a zip with the signed youtify.exe in it (see
+      # .signpath/artifact-configurations/exe.xml); it goes over the unsigned one.
+      - name: Upload the unsigned exe
+        id: unsigned-exe
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: unsigned-exe-x64
+          path: target\release\youtify.exe
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+      - name: Sign the exe with SignPath
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'youtify' }}
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: exe
+          github-artifact-id: ${{ steps.unsigned-exe.outputs.artifact-id }}
+          wait-for-completion: true
+          # Release signing is approved by hand in SignPath, so give it time.
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: ${{ runner.temp }}\signed-exe
+
+      - name: Use the signed exe
+        if: env.SIGN == 'true'
+        run: |
+          $dir = "${{ runner.temp }}\signed-exe"
+          $zip = Get-ChildItem $dir -Filter *.zip -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($zip) { Expand-Archive $zip.FullName -DestinationPath $dir -Force }
+          $exe = Get-ChildItem $dir -Recurse -Filter youtify.exe | Select-Object -First 1
+          if (-not $exe) { throw "no signed youtify.exe in $dir" }
+          Copy-Item $exe.FullName "target\release\youtify.exe" -Force
+          Get-AuthenticodeSignature "target\release\youtify.exe" | Format-List Status, StatusMessage
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build installer
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q  "/DAppVersion=$env:VERSION" installer\youtify.iss
+          if ($LASTEXITCODE) { exit 1 }
+
+      # Sign the setup exe the same way, with its own artifact configuration
+      # (.signpath/artifact-configurations/installer.xml), and put it back where the
+      # upload below looks for it.
+      - name: Upload the unsigned installer
+        id: unsigned-installer
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: unsigned-installer-x64
+          path: installer\Output\youtify-setup-${{ env.VERSION }}.exe
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+      - name: Sign the installer with SignPath
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'youtify' }}
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: ${{ runner.temp }}\signed-installer
+
+      - name: Use the signed installer
+        if: env.SIGN == 'true'
+        run: |
+          $dir = "${{ runner.temp }}\signed-installer"
+          $name = "youtify-setup-$env:VERSION.exe"
+          $zip = Get-ChildItem $dir -Filter *.zip -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($zip) { Expand-Archive $zip.FullName -DestinationPath $dir -Force }
+          $exe = Get-ChildItem $dir -Recurse -Filter $name | Select-Object -First 1
+          if (-not $exe) { throw "no signed $name in $dir" }
+          Copy-Item $exe.FullName "installer\Output\$name" -Force
+          Get-AuthenticodeSignature "installer\Output\$name" | Format-List Status, StatusMessage
+
+      # The portable zip: the exe, the marker that makes it portable, README and LICENSE.
+      - name: Build portable zip
+        run: |
+          $out = "installer\Output\portable"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $files = @("target\release\youtify.exe", "target\release\libmpv-2.dll",
+                     "installer\portable.txt", "README.md", "LICENSE", "NOTICE.md", "PRIVACY.md")
+          Copy-Item -LiteralPath $files -Destination $out
+          $licenses = New-Item -ItemType Directory -Force "$out\licenses"
+          Copy-Item -Path "licenses\Apache-2.0.txt","assets\fonts\LICENSE-*.txt" -Destination $licenses.FullName
+          $names = @(Get-ChildItem -LiteralPath $out -Name)
+          & "$env:SystemRoot\System32\tar.exe" -a -c -f "installer\Output\youtify-portable-$env:VERSION.zip" -C $out @names
+          if ($LASTEXITCODE) { exit 1 }
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows-x64
+          path: |
+            installer/Output/youtify-setup-${{ env.VERSION }}.exe
+            installer/Output/youtify-portable-${{ env.VERSION }}.zip
+          if-no-files-found: error
+
+  attach:
+    if: >-
+      !cancelled() && github.ref_type == 'tag' && needs.prepare.outputs.nightly == '' &&
+      needs.windows.result == 'success'
+    needs: [prepare, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: files
+          merge-multiple: true
+          # Only the release artifacts, not the unsigned-* ones uploaded for SignPath.
+          pattern: "windows-x64"
+
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HOLD_LATEST: ${{ vars.HOLD_LATEST }}
+        run: |
+          ls -l files
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" files/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --draft=false --latest="$([ -n "$HOLD_LATEST" ] && echo false || echo true)"
+          else
+            gh release create "$GITHUB_REF_NAME" files/* --draft --title "youtify ${GITHUB_REF_NAME#v}" --notes ""
+          fi
+
+  nightly:
+    if: >-
+      !cancelled() && needs.prepare.outputs.nightly != '' &&
+      needs.windows.result == 'success'
+    needs: [prepare, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v5
+        with:
+          path: files
+          merge-multiple: true
+          # Only the release artifacts, not the unsigned-* ones uploaded for SignPath.
+          pattern: "windows-x64"
+
+      # A draft until every file is attached, so the updater never sees it without them.
+      # The notes: the commits since the last release or nightly that changed the app
+      # (APP_PATHS), but version bumps and developer-only ones (Dev:, CI:, Tests:).
+      - name: Publish the nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          ls -l files
+          tag="v$VERSION"
+          prev=$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)
+          read -ra app <<< "$APP_PATHS"
+          {
+            echo "A nightly build of the newest changes. It may have rough edges."
+            if [ -n "$prev" ]; then
+              echo
+              echo "Since ${prev#v}:"
+              echo
+              git log --no-merges --format='- %s' "$prev..HEAD" -- "${app[@]}" | grep -vE '^- ([0-9]+\.[0-9]+\.[0-9]+|(Dev|CI|Tests?): .*)$' || true
+            fi
+          } > notes.md
+          cat notes.md
+          gh release create "$tag" files/* --draft --prerelease --target "$GITHUB_SHA" --title "youtify $VERSION" --notes-file notes.md
+          gh release edit "$tag" --draft=false --prerelease
+
+      # The newest few nightlies are plenty; delete the rest, tags too.
+      - name: Remove old nightlies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release list --limit 200 --json tagName,isPrerelease,createdAt \
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("-nightly\\.")))] | sort_by(.createdAt) | reverse | .[7:] | .[].tagName' |
+          while read -r tag; do
+            echo "removing $tag"
+            gh release delete "$tag" --yes --cleanup-tag
+          done

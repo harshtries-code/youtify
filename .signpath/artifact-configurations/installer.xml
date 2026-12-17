@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <!-- The setup exe: youtify-setup-<version>.exe, or youtify-setup-<version>-arm64.exe. -->
+  <zip-file>
+    <pe-file path="youtify-setup-*.exe">
+      <authenticode-sign/>
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

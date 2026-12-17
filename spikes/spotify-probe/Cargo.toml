@@ -1,0 +1,15 @@
+[package]
+name = "spotify-probe"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+# default-features off: no built-in audio backend (we prove a custom Sink),
+# native-tls only. Verified against librespot 0.8.0 sources (dev branch).
+[dependencies]
+librespot = { version = "0.8.0", default-features = false, features = ["native-tls"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+anyhow = "1"
+env_logger = "0.11"
+log = "0.4"

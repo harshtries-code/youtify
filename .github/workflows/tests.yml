@@ -1,0 +1,69 @@
+name: Tests
+
+on:
+  pull_request:
+    paths-ignore: [README.md, docs/readme/**]
+  push:
+    branches: [main]
+    paths-ignore: [README.md, docs/readme/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request or branch replaces a run still going.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  labeler:
+    name: Area label coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: .github/scripts
+      - run: node .github/scripts/check-labeler.cjs
+
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Get libmpv (x64)
+        run: |
+          New-Item -ItemType Directory -Force spikes\mpv-probe\vendor\mpv-dev-x86_64 | Out-Null
+          curl.exe -sL -o "$env:RUNNER_TEMP\mpv-dev.7z" "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261208/mpv-dev-x86_64-20261208-git-afd386480c.7z"
+          if ($LASTEXITCODE) { exit 1 }
+          $hash = (Get-FileHash "$env:RUNNER_TEMP\mpv-dev.7z" -Algorithm SHA256).Hash
+          if ($hash -ne "D538B2FA4CB23CCCBC8CACBA2971C6D44CE3B04087503A72EA9EAF3A8FEC256D") { throw "libmpv download hash mismatch: $hash" }
+          & 7z x -y "-ospikes\mpv-probe\vendor\mpv-dev-x86_64" "$env:RUNNER_TEMP\mpv-dev.7z" | Out-Null
+          if ($LASTEXITCODE) { exit 1 }
+          if (-not (Test-Path spikes\mpv-probe\vendor\mpv-dev-x86_64\libmpv-2.dll)) { throw "libmpv extract incomplete" }
+
+      - name: Make the player DLL available to tests
+        run: Add-Content -Path $env:GITHUB_PATH -Value (Resolve-Path 'spikes\mpv-probe\vendor\mpv-dev-x86_64').Path
+
+      - name: Test
+        run: cargo test --locked
+
+      # How the release workflow names a nightly, against a throwaway repo's tags.
+      - name: Test the nightly version
+        shell: bash
+        run: bash .github/scripts/nightly-version.test.sh
+
+      # Also when a test failed, so one run shows both.
+      - name: Clippy
+        if: ${{ !cancelled() }}
+        run: cargo clippy --locked --all-targets -- -D warnings

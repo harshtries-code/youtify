@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "status": "Design proposal. Logical pixels and base milliseconds. Review upstream notices before reusing any palette. Do not load as runtime presets.",
+  "themes": [
+    {
+      "service": "yt",
+      "id": "youtube",
+      "name": "Broadcast",
+      "source": "Original",
+      "dark": {
+        "canvas": "#0F0F0F",
+        "navigation": "#171717",
+        "panel": "#272727",
+        "selected": "#3B3B3B",
+        "text": "#F9F9F9",
+        "muted": "#BDBDBD",
+        "accent": "#FF8298",
+        "focus": "#80BCFF"
+      },
+      "light": {
+        "canvas": "#FFFFFF",
+        "navigation": "#F7F7F7",
+        "panel": "#EFEFEF",
+        "selected": "#E3E3E3",
+        "text": "#131313",
+        "muted": "#525252",
+        "accent": "#AA0030",
+        "focus": "#114F99"
+      },
+      "radius": 12,
+      "gap": 16,
+      "inset": 8,
+      "layout": "open grid",
+      "transition": "fade",
+      "ms": 140,
+      "progress": "standard"
+    },
+    {
+      "service": "yt",
+      "id": "yt-marquee",
+      "name": "Marquee",
+      "source": "Original",
+      "dark": {
+        "canvas": "#180E0D",
+        "navigation": "#251716",
+        "panel": "#33221B",
+        "selected": "#472C20",
+        "text": "#FFF1DA",
+        "muted": "#DBC1AD",
+        "accent": "#FFB75C",
+        "focus": "#FFE0A0"
+      },
+      "light": {
+        "canvas": "#FFF7E8",
+        "navigation": "#FBECD6",
+        "panel": "#F7E3C7",
+        "selected": "#F9DCB1",
+        "text": "#361F15",
+        "muted": "#64432B",
+        "accent": "#8B3900",
+        "focus": "#803817"
+      },
+      "radius": 6,
+      "gap": 22,
+      "inset": 14,
+      "layout": "cinema matte",
+      "transition": "curtain",
+      "ms": 220,
+      "progress": "fine"
+    },
+    {
+      "service": "yt",
+      "id": "yt-tide",
+      "name": "Tide",
+      "source": "Original",
+      "dark": {
+        "canvas": "#051C24",
+        "navigation": "#0B2931",
+        "panel": "#0B3541",
+        "selected": "#124654",
+        "text": "#E0FFFF",
+        "muted": "#B1D8DA",
+        "accent": "#67E7DD",
+        "focus": "#B6FAFF"
+      },
+      "light": {
+        "canvas": "#EFFDFC",
+        "navigation": "#DCF7F5",
+        "panel": "#D4F3EE",
+        "selected": "#BDEDE8",
+        "text": "#0C2B34",
+        "muted": "#28515A",
+        "accent": "#005F62",
+        "focus": "#00537C"
+      },
+      "radius": 20,
+      "gap": 20,
+      "inset": 12,
+      "layout": "floating shelves",
+      "transition": "rise",
+      "ms": 200,
+      "progress": "rounded"
+    },
+    {
+      "service": "yt",
+      "id": "yt-blueprint",
+      "name": "Blueprint",
+      "source": "Original",
+      "dark": {
+        "canvas": "#101726",
+        "navigation": "#14243A",
+        "panel": "#192F4C",
+        "selected": "#203F60",
+        "text": "#EDF5FF",
+        "muted": "#BAD4F5",
+        "accent": "#85CAFF",
+        "focus": "#C4EAFF"
+      },
+      "light": {
+        "canvas": "#F6FAFF",
+        "navigation": "#E7F1FF",
+        "panel": "#DCEBFF",
+        "selected": "#C7E1FF",
+        "text": "#101D33",
+        "muted": "#30486A",
+        "accent": "#103D95",
+        "focus": "#003F89"
+      },
+      "radius": 3,
+      "gap": 12,
+      "inset": 6,
+      "layout": "ruled grid",
+      "transition": "underline",
+      "ms": 110,
+      "progress": "square"
+    },
+    {
+      "service": "yt",
+      "id": "yt-orchid",
+      "name": "Orchid",
+      "source": "Original",
+      "dark": {
+        "canvas": "#1A1024",
+        "navigation": "#271937",
+        "panel": "#342047",
+        "selected": "#482A5A",
+        "text": "#FFF1FF",
+        "muted": "#DFC1ED",
+        "accent": "#F2A7FF",
+        "focus": "#F9DD86"
+      },
+      "light": {
+        "canvas": "#FFF8FF",
+        "navigation": "#F9E9FE",
+        "panel": "#F4DDF4",
+        "selected": "#EECFF0",
+        "text": "#2C1533",
+        "muted": "#593967",
+        "accent": "#7C156D",
+        "focus": "#6E3A00"
+      },
+      "radius": 16,
+      "gap": 18,
+      "inset": 12,
+      "layout": "inset panels",
+      "transition": "crossfade",
+      "ms": 180,
+      "progress": "rounded"
+    },
+    {
+      "service": "sp",
+      "id": "spotify",
+      "name": "Graphite",
+      "source": "Ziro/gray-dark + gray-light",
+      "dark": {
+        "canvas": "#202020",
+        "navigation": "#191919",
+        "panel": "#282828",
+        "selected": "#363636",
+        "text": "#FFFFFF",
+        "muted": "#BDBDBD",
+        "accent": "#7BE3F5",
+        "focus": "#A4F2FF"
+      },
+      "light": {
+        "canvas": "#F7F7F7",
+        "navigation": "#FFFFFF",
+        "panel": "#ECEFF0",
+        "selected": "#D9E7EC",
+        "text": "#29292A",
+        "muted": "#49555D",
+        "accent": "#005A72",
+        "focus": "#005D78"
+      },
+      "radius": 8,
+      "gap": 12,
+      "inset": 6,
+      "layout": "library list",
+      "transition": "ruler",
+      "ms": 130,
+      "progress": "full width"
+    },
+    {
+      "service": "sp",
+      "id": "sp-parchment",
+      "name": "Parchment",
+      "source": "Matte/porcelain",
+      "dark": {
+        "canvas": "#201C16",
+        "navigation": "#2C271F",
+        "panel": "#383024",
+        "selected": "#463B2D",
+        "text": "#FFF3DB",
+        "muted": "#DCC6AA",
+        "accent": "#8DDBC4",
+        "focus": "#9DEDE0"
+      },
+      "light": {
+        "canvas": "#FAF7EF",
+        "navigation": "#F3EDDF",
+        "panel": "#FFFDF7",
+        "selected": "#E9E0CE",
+        "text": "#242B31",
+        "muted": "#584A3C",
+        "accent": "#005F53",
+        "focus": "#004C48"
+      },
+      "radius": 4,
+      "gap": 16,
+      "inset": 10,
+      "layout": "album ledger",
+      "transition": "fade",
+      "ms": 150,
+      "progress": "fine"
+    },
+    {
+      "service": "sp",
+      "id": "sp-midnight",
+      "name": "Midnight",
+      "source": "StarryNight/Galaxy + Sky",
+      "dark": {
+        "canvas": "#0C0F24",
+        "navigation": "#161B35",
+        "panel": "#25274B",
+        "selected": "#323563",
+        "text": "#FFE4F2",
+        "muted": "#C8C8ED",
+        "accent": "#D0BCFF",
+        "focus": "#FFF3C4"
+      },
+      "light": {
+        "canvas": "#F4F5FF",
+        "navigation": "#E6E8FF",
+        "panel": "#ECE6FE",
+        "selected": "#DAD5FC",
+        "text": "#1E193C",
+        "muted": "#453965",
+        "accent": "#522CA1",
+        "focus": "#39317C"
+      },
+      "radius": 18,
+      "gap": 20,
+      "inset": 12,
+      "layout": "inspector cards",
+      "transition": "slide",
+      "ms": 190,
+      "progress": "rounded"
+    },
+    {
+      "service": "sp",
+      "id": "sp-ember",
+      "name": "Ember Club",
+      "source": "Dribbblish/samurai + beach-sunset",
+      "dark": {
+        "canvas": "#230F14",
+        "navigation": "#461217",
+        "panel": "#3D1721",
+        "selected": "#592431",
+        "text": "#FFF0DA",
+        "muted": "#EBC7AA",
+        "accent": "#FFB85E",
+        "focus": "#FFDD9F"
+      },
+      "light": {
+        "canvas": "#FFF6EF",
+        "navigation": "#FFE9DC",
+        "panel": "#FFF0E4",
+        "selected": "#F8D9BF",
+        "text": "#371718",
+        "muted": "#673729",
+        "accent": "#8B320F",
+        "focus": "#722040"
+      },
+      "radius": 10,
+      "gap": 14,
+      "inset": 8,
+      "layout": "split console",
+      "transition": "wipe",
+      "ms": 160,
+      "progress": "square"
+    }
+  ]
+}
