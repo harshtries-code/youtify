@@ -29,13 +29,13 @@
 
 Version 0.4.2 is unsigned. Windows may show an unknown publisher warning. You can [check the SHA-256 digest](CODE_SIGNING.md) or [build from source](CONTRIBUTING.md#building-from-source).
 
-Close any earlier copy before starting an update. Moving the program folder does not move your sign-ins. See the [Windows test results and known limits](docs/windows-review.md).
+Close any earlier copy before starting an update. Moving the program folder does not move your sign-ins.
 
 1. Choose a service at the top of the window. In a narrow window, hover over the icons to see their names.
 2. Browse without signing in, or sign in to the service you want to use. Spotify opens its own sign-in page inside the app. Use email if a pop-up login is unavailable.
 3. Start playback and switch tabs. When Spotify has the audio, the green shortcut takes you back to its player. A new song or video takes over playback.
 
-Spotify requires the Microsoft Edge WebView2 Runtime on Windows. Spotify controls ads, playback availability, and plan limits. Playlist transfer uses a separate sign-in. [See what has been tested](docs/windows-review.md).
+Spotify requires the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Spotify controls ads, playback availability, and plan limits. Playlist transfer uses a separate sign-in.
 
 ## Make it yours
 
@@ -45,8 +45,10 @@ Spotify requires the Microsoft Edge WebView2 Runtime on Windows. Spotify control
 
 Youtify is an independent project. YouTube, YouTube Music, and Spotify are services of their respective owners.
 
-## License
+## Forking and licensing
 
-You can use, fork, modify and share Youtify under the [GNU GPL v3](LICENSE). Keep the copyright and license notices. If you distribute a modified version, license it under GPL v3 and provide corresponding source for any binaries you share. See [third-party notices](NOTICE.md) for bundled components.
+**You can fork Youtify, change it, and build your own Windows app.** You can keep personal changes private. See [Building from source](CONTRIBUTING.md#building-from-source) to get started.
+
+Youtify builds on [ytm-rs](https://github.com/grapedjuice/ytm-rs/tree/e91f1085c9b0141f7f14cd4c59c05a17235ae34c) and uses the [GNU General Public License v3.0](LICENSE). If you share a modified version, keep the copyright and license notices, identify your changes and their dates, and license the modified work under GPL v3. If you distribute binaries, make the corresponding source available to recipients under the GPL. Bundled components have their own [notices](NOTICE.md).
 
 [Contribute](CONTRIBUTING.md) &nbsp; · &nbsp; [Report a security issue](SECURITY.md) &nbsp; · &nbsp; [Credits](NOTICE.md) &nbsp; · &nbsp; [GPL-3.0](LICENSE)

@@ -131,16 +131,15 @@ fn locales() {
     std::fs::write(std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("locales.rs"), out).unwrap();
 }
 
-// The mpv-hw feature links libmpv from the vendored dev build the spike
-// used (spikes/mpv-probe/vendor/mpv-dev-x86_64: import lib + headers;
-// the matching libmpv-2.dll must sit beside the executable at run time).
+// Link the Windows import library. Package its matching DLL beside the executable.
 fn mpv_link() {
     if std::env::var_os("CARGO_FEATURE_MPV_HW").is_none() {
         return;
     }
-    println!("cargo:rerun-if-changed=spikes/mpv-probe/vendor");
+    const SDK: &str = "vendor/mpv-dev-x86_64";
+    println!("cargo:rerun-if-changed={SDK}");
     let vendor = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap())
-        .join("spikes/mpv-probe/vendor/mpv-dev-x86_64");
+        .join(SDK);
     println!("cargo:rustc-link-search={}", vendor.display());
     let include = vendor.join("include");
     println!("cargo:rustc-env=LIBMPV_INCLUDE_DIR={}", include.display());

@@ -1,7 +1,6 @@
 /target
 
 installer/Output/
-.claude/
 
 server/target/
 server/smoke/target/
@@ -13,17 +12,17 @@ target-bisect/
 result
 /.wrangler/
 
-# Vendored libmpv dev build for the mpv-hw feature (spike; do not commit the dll)
-spikes/mpv-probe/vendor/
+# Local libmpv SDK and runtime
+/vendor/mpv-dev-x86_64/
 libmpv-2.dll
 
-# Local work notes, machine-specific reports and generated test captures
-/AGENTS.md
+# Private development files and generated reports
 /tasks/
-/docs/*.csv
-/docs/youtify-verification.md
-/docs/youtube-parity-plan.md
-/docs/service-themes-and-lifecycle.md
+/plans/
+/research/
+/spikes/
+/docs/*
+!/docs/readme/
 
 # Credentials and local tool state
 .env

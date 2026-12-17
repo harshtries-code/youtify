@@ -14,11 +14,11 @@ The Windows x64 build requires a matching libmpv import library and DLL. With 7-
 $archive = Join-Path $env:TEMP 'mpv-dev-20261208.7z'
 Invoke-WebRequest 'https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261208/mpv-dev-x86_64-20261208-git-afd386480c.7z' -OutFile $archive
 if ((Get-FileHash $archive).Hash -ne 'D538B2FA4CB23CCCBC8CACBA2971C6D44CE3B04087503A72EA9EAF3A8FEC256D') { throw 'Unexpected libmpv archive' }
-7z x $archive -ospikes\mpv-probe\vendor\mpv-dev-x86_64
+7z x $archive -ovendor\mpv-dev-x86_64
 if ($LASTEXITCODE) { throw 'libmpv extraction failed' }
 cargo build --locked --release
 if ($LASTEXITCODE) { throw 'Build failed' }
-Copy-Item -LiteralPath .\spikes\mpv-probe\vendor\mpv-dev-x86_64\libmpv-2.dll -Destination .\target\release\
+Copy-Item -LiteralPath .\vendor\mpv-dev-x86_64\libmpv-2.dll -Destination .\target\release\
 .\target\release\youtify.exe
 ~~~
 
@@ -34,14 +34,15 @@ The app opens the last service unless you pick one in General settings. Use `--y
 
 ## Verification
 
-Before testing, check both feature configurations for stale playback state, duplicate controls, and different behavior across tabs. Use a fixture for each new response format. For UI changes, verify that the controls work in the running app and record evidence in the [Windows test notes](docs/windows-review.md) without account data. Keep the result of a simulated test separate from live playback checks.
+Check both feature configurations for stale playback state, duplicate controls, and different behavior across tabs. Use a fixture for each new response format. For UI changes, try the controls in the running app and describe the results in your pull request. Keep account data private and distinguish simulated tests from live playback checks.
 
 ```powershell
+$env:Path = "$(Resolve-Path .\vendor\mpv-dev-x86_64);$env:Path"
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-Repeat both commands with `--no-default-features` for internal software fallback coverage. Package only the default build. [The verification script](scripts/verify.sh) runs both configurations in the documented Windows environment. Run the app after compiling. For an isolated off-screen check on Windows, use [the desktop shell test](scripts/test-desktop-shell.ps1) and [the WebView test](scripts/test-spotify-web.ps1) with the executable path. These checks do not sign in or establish playback quality.
+Repeat both commands with `--no-default-features` for internal software fallback coverage. Package only the default build. [The verification script](scripts/verify.sh) runs both configurations from Git Bash. Run the app after compiling. For an isolated off-screen check on Windows, use [the desktop shell test](scripts/test-desktop-shell.ps1) and [the WebView test](scripts/test-spotify-web.ps1) with the executable path. These checks do not sign in or establish playback quality.
 
 ## Platform support
 

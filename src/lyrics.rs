@@ -2541,12 +2541,13 @@ Two");
         assert_eq!(sung[0].parts[2].start, 1510);
     }
 
-    #[test]
-    fn ttml_parts_background_agents_and_extras() {
-        let xml = r#"<tt xmlns="http://www.w3.org/ns/ttml" xmlns:itunes="http://music.apple.com/lyric-ttml-internal" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" xml:lang="ja"><head><metadata><ttm:agent type="person" xml:id="v1"/><ttm:agent type="person" xml:id="v2"/><iTunesMetadata xmlns="http://music.apple.com/lyric-ttml-internal"><translations><translation xml:lang="en"><text for="L1">Hello world</text></translation></translations><songwriters><songwriter>野田洋次郎</songwriter></songwriters><transliterations><transliteration xml:lang="ja-Latn"><text for="L1"><span begin="1.0" end="2.0">kon</span> <span begin="2.0" end="3.0">nichiwa</span></text></transliteration></transliterations></iTunesMetadata></metadata></head><body dur="20.0"><div>
+    const TTML_WITH_CREDITS: &str = r#"<tt xmlns="http://www.w3.org/ns/ttml" xmlns:itunes="http://music.apple.com/lyric-ttml-internal" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" xml:lang="ja"><head><metadata><ttm:agent type="person" xml:id="v1"/><ttm:agent type="person" xml:id="v2"/><iTunesMetadata xmlns="http://music.apple.com/lyric-ttml-internal"><translations><translation xml:lang="en"><text for="L1">Hello world</text></translation></translations><songwriters><songwriter>野田洋次郎</songwriter></songwriters><transliterations><transliteration xml:lang="ja-Latn"><text for="L1"><span begin="1.0" end="2.0">kon</span> <span begin="2.0" end="3.0">nichiwa</span></text></transliteration></transliterations></iTunesMetadata></metadata></head><body dur="20.0"><div>
 <p begin="1.0" end="3.0" itunes:key="L1" ttm:agent="v1"><span begin="1.0" end="1.5">こん</span><span begin="1.5" end="2.0">に</span> <span begin="2.0" end="3.0">ちは</span><span ttm:role="x-bg"><span begin="2.5" end="3.5">(yeah)</span></span></p>
 <p begin="10.0" end="11.0" itunes:key="L2" ttm:agent="v2">Line two</p></div></body></tt>"#;
-        let t = parse_ttml(xml, 0);
+
+    #[test]
+    fn ttml_parts_background_agents_and_extras() {
+        let t = parse_ttml(TTML_WITH_CREDITS, 0);
         assert!(t.word_synced);
         assert_eq!(t.language.as_deref(), Some("ja"));
         assert_eq!(t.songwriters, vec!["野田洋次郎"]);
@@ -2768,15 +2769,15 @@ Two");
     }
 
     #[test]
-    fn real_stream_parses_every_provider() {
-        let Ok(body) = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/research/nandemonaiya.sse")) else { return };
-        let q = Query { video_id: "n89SKAymNfA", song: "Nandemonaiya - movie ver.", artist: "RADWIMPS", album: None, duration: Some(343), bare_song: "", main_artist: "" };
+    fn provider_stream_preserves_word_timing_and_songwriter_credits() {
+        let q = Query { video_id: "v", song: "s", artist: "a", album: None, duration: Some(20), bare_song: "s", main_artist: "a" };
+        let wrapped = serde_json::json!({ "ttml": TTML_WITH_CREDITS }).to_string();
+        let provider = serde_json::json!({ "provider": "golyrics", "results": { "lyrics": wrapped } });
+        let body = format!("event: provider\ndata: {provider}\n\nevent: done\ndata: {{}}\n\n");
         let got = from_stream(&body, &q);
-        let keys: Vec<&str> = got.iter().map(|l| l.provider.key()).collect();
-        assert!(keys.contains(&"bLyrics-richsynced"), "{keys:?}");
         let bl = got.iter().find(|l| l.provider == Provider::BLyricsRich).unwrap();
         assert_eq!(bl.sync, Sync::Word);
-        assert!(bl.lines.iter().any(|l| l.timed_roman.len() > 3));
+        assert_eq!(bl.lines[0].timed_roman.len(), 3);
         assert_eq!(bl.songwriters, vec!["野田洋次郎"]);
     }
 }

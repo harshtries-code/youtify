@@ -14,11 +14,8 @@ anyhow = "1.0.104"
 base64 = "0.22.1"
 bytes = "1.12.1"
 crossbeam-channel = "0.5.17"
-# Hardware video tier for the YouTube watch page (libmpv render API into
-# egui-glow, proven in spikes/mpv-probe). Off by default: the app then
-# needs no libmpv at build or run time. On: needs a libmpv build beside
-# the vendor dir in spikes/mpv-probe/vendor (see build.rs) and
-# libmpv-2.dll next to the executable at run time.
+# The default YouTube player renders through libmpv and egui-glow.
+# See CONTRIBUTING.md for the matching Windows SDK and runtime.
 libmpv = { git = "https://github.com/xenon/libmpv-rs", branch = "update-to-v0.39.0", features = ["render"], optional = true }
 libmpv-sys = { git = "https://github.com/xenon/libmpv-rs", branch = "update-to-v0.39.0", features = [], optional = true }
 bitbag = { version = "0.3", optional = true }

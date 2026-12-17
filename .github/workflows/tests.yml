@@ -43,17 +43,17 @@ jobs:
 
       - name: Get libmpv (x64)
         run: |
-          New-Item -ItemType Directory -Force spikes\mpv-probe\vendor\mpv-dev-x86_64 | Out-Null
+          New-Item -ItemType Directory -Force vendor\mpv-dev-x86_64 | Out-Null
           curl.exe -sL -o "$env:RUNNER_TEMP\mpv-dev.7z" "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261208/mpv-dev-x86_64-20261208-git-afd386480c.7z"
           if ($LASTEXITCODE) { exit 1 }
           $hash = (Get-FileHash "$env:RUNNER_TEMP\mpv-dev.7z" -Algorithm SHA256).Hash
           if ($hash -ne "D538B2FA4CB23CCCBC8CACBA2971C6D44CE3B04087503A72EA9EAF3A8FEC256D") { throw "libmpv download hash mismatch: $hash" }
-          & 7z x -y "-ospikes\mpv-probe\vendor\mpv-dev-x86_64" "$env:RUNNER_TEMP\mpv-dev.7z" | Out-Null
+          & 7z x -y "-ovendor\mpv-dev-x86_64" "$env:RUNNER_TEMP\mpv-dev.7z" | Out-Null
           if ($LASTEXITCODE) { exit 1 }
-          if (-not (Test-Path spikes\mpv-probe\vendor\mpv-dev-x86_64\libmpv-2.dll)) { throw "libmpv extract incomplete" }
+          if (-not (Test-Path vendor\mpv-dev-x86_64\libmpv-2.dll)) { throw "libmpv extract incomplete" }
 
       - name: Make the player DLL available to tests
-        run: Add-Content -Path $env:GITHUB_PATH -Value (Resolve-Path 'spikes\mpv-probe\vendor\mpv-dev-x86_64').Path
+        run: Add-Content -Path $env:GITHUB_PATH -Value (Resolve-Path 'vendor\mpv-dev-x86_64').Path
 
       - name: Test
         run: cargo test --locked

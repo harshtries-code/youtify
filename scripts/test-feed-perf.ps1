@@ -1,4 +1,4 @@
-# Long-feed scroll benchmark in the isolated off-screen tour (tasks/windows-optimization.md P0/P1).
+# Measure scrolling in a long YouTube feed using an isolated off-screen window.
 # Prints the run folder first, then a summary: delivered inputs, the feed's scroll
 # offset through each stage, and per-stage frame times from YTM_PERF_DUMP. A feed
 # that never moved, input that never arrived, or an offset lost on return fails.

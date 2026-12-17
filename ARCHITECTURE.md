@@ -24,4 +24,4 @@ Spotify initializes asynchronously on first use. When the browser reports audibl
 
 ## Test boundaries
 
-Use a disposable data directory for [off-screen verification](CONTRIBUTING.md#verification). Keep browser profiles and personal captures out of packages. The [Windows test record](docs/windows-review.md) distinguishes real media playback, simulated browser events and live account checks. The [Spotify notes](docs/spotify-plan.md) cover navigation limits and remaining release checks.
+Use a disposable data directory for [off-screen verification](CONTRIBUTING.md#verification). Keep browser profiles and personal captures out of packages. The Spotify layout tests use a local page to exercise window sizing and navigation. Sign-in and streaming require separate checks against the live service.
