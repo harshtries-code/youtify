@@ -78,7 +78,12 @@ def package():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT, help="Directory containing the staged Youtify subfolder")
-    OUTPUT = parser.parse_args().output.resolve()
+    parser.add_argument("--inventory-only", type=Path, help="Write dependency notices for the installer and portable ZIP")
+    args = parser.parse_args()
+    if args.inventory_only:
+        args.inventory_only.write_text(inventory(), encoding="utf-8")
+        raise SystemExit(0)
+    OUTPUT = args.output.resolve()
     checksums = []
     for item in package():
         with item.open("rb") as stream:

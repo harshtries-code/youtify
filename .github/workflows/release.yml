@@ -56,6 +56,7 @@ jobs:
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
       YTM_VERSION: ${{ needs.prepare.outputs.version }}
+      YOUTIFY_REPOSITORY: ${{ github.repository }}
       YTM_LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       YTM_LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
       # Whether to sign: a tagged release, not a nightly, with SignPath set up.
@@ -96,6 +97,9 @@ jobs:
       # where the installer script and the portable zip find it.
       - name: Stage libmpv beside the exe (x64)
         run: Copy-Item spikes\mpv-probe\vendor\mpv-dev-x86_64\libmpv-2.dll "target\release\libmpv-2.dll" -Force
+
+      - name: Collect dependency notices
+        run: python scripts/package-preview.py --inventory-only target/release/THIRD-PARTY.txt
 
       # Sign the app exe before the installer and the portable zip are built from it.
       # SignPath hands back a zip with the signed youtify.exe in it (see
@@ -191,8 +195,10 @@ jobs:
           $out = "installer\Output\portable"
           New-Item -ItemType Directory -Force $out | Out-Null
           $files = @("target\release\youtify.exe", "target\release\libmpv-2.dll",
-                     "installer\portable.txt", "README.md", "LICENSE", "NOTICE.md", "PRIVACY.md")
+                     "target\release\THIRD-PARTY.txt", "installer\portable.txt", "README.md", "CODE_SIGNING.md", "LICENSE", "NOTICE.md", "PRIVACY.md")
           Copy-Item -LiteralPath $files -Destination $out
+          $assets = New-Item -ItemType Directory -Force "$out\assets"
+          Copy-Item -LiteralPath "assets\services.env" -Destination $assets.FullName
           $licenses = New-Item -ItemType Directory -Force "$out\licenses"
           Copy-Item -Path "licenses\Apache-2.0.txt","assets\fonts\LICENSE-*.txt" -Destination $licenses.FullName
           $names = @(Get-ChildItem -LiteralPath $out -Name)

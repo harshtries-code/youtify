@@ -1,16 +1,19 @@
 ; Inno Setup script for youtify.
 ; Build: cargo build --release (x64; libmpv beside
 ; the exe, see the workflow), then
+;   python scripts/package-preview.py --inventory-only target/release/THIRD-PARTY.txt
 ;   iscc installer\youtify.iss
 ; Output: installer\Output\youtify-setup-<version>.exe
-#define AppName "youtify"
+#define AppName "Youtify"
 ; A nightly build passes its own: iscc /DAppVersion=0.2.34-nightly.20261110
 #ifndef AppVersion
   #define AppVersion "0.4.2"
 #endif
 #define AppExe "youtify.exe"
 #define Arch "x64compatible"
-#define BinDir "..\target\release"
+#ifndef BinDir
+  #define BinDir "..\target\release"
+#endif
 
 [Setup]
 AppId={{6E0B7C4A-2D1F-4C8E-9B3A-7F5D1E2A9C40}
@@ -41,7 +44,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#BinDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 ; The hardware video tier's decoder (x64 builds only): the exe will not start without it beside it.
 Source: "{#BinDir}\libmpv-2.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#BinDir}\THIRD-PARTY.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\assets\services.env"; DestDir: "{app}\assets"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\CODE_SIGNING.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\NOTICE.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\PRIVACY.md"; DestDir: "{app}"; Flags: ignoreversion

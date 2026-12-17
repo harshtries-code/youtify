@@ -8,10 +8,16 @@ The [architecture guide](ARCHITECTURE.md) maps each service to its source files 
 
 On Windows, install the [Rust toolchain](https://rustup.rs/) with MSVC, Visual Studio C++ Build Tools, and a Windows SDK. The Spotify tab needs the Microsoft Edge WebView2 Runtime.
 
-Follow [the libmpv setup](spikes/mpv-probe/README.md) first. The Windows x64 build requires the matching import library and DLL. From the repository root in developer PowerShell run
+The Windows x64 build requires a matching libmpv import library and DLL. With 7-Zip on your PATH, run these commands from the repository root in developer PowerShell. They use the same archive as the Windows release.
 
 ~~~powershell
+$archive = Join-Path $env:TEMP 'mpv-dev-20261208.7z'
+Invoke-WebRequest 'https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261208/mpv-dev-x86_64-20261208-git-afd386480c.7z' -OutFile $archive
+if ((Get-FileHash $archive).Hash -ne 'D538B2FA4CB23CCCBC8CACBA2971C6D44CE3B04087503A72EA9EAF3A8FEC256D') { throw 'Unexpected libmpv archive' }
+7z x $archive -ospikes\mpv-probe\vendor\mpv-dev-x86_64
+if ($LASTEXITCODE) { throw 'libmpv extraction failed' }
 cargo build --locked --release
+if ($LASTEXITCODE) { throw 'Build failed' }
 Copy-Item -LiteralPath .\spikes\mpv-probe\vendor\mpv-dev-x86_64\libmpv-2.dll -Destination .\target\release\
 .\target\release\youtify.exe
 ~~~

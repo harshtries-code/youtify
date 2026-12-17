@@ -2,6 +2,7 @@
   <img src="assets/icon/icon.png" alt="" width="86">
   <h1>Youtify</h1>
   <p>Watch YouTube, listen to YouTube Music, and open Spotify in one Windows app.</p>
+  <p><strong><a href="https://github.com/harshtries-code/youtify/releases/download/v0.4.2/youtify-setup-0.4.2.exe">Download for Windows x64</a></strong> &nbsp; · &nbsp; <a href="https://github.com/harshtries-code/youtify/releases/download/v0.4.2/youtify-portable-0.4.2.zip">Portable ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/harshtries-code/youtify/releases/latest">Release notes and checksums</a></p>
   <p><strong>Windows only</strong> &nbsp; · &nbsp; <a href="#getting-started">Getting started</a> &nbsp; · &nbsp; <a href="#make-it-yours">Settings</a> &nbsp; · &nbsp; <a href="PRIVACY.md">Privacy</a></p>
   <p>Linux and macOS coming soon.</p>
 </div>
@@ -21,7 +22,12 @@
 
 ## Getting started
 
-**Windows x64 preview.** [Build Youtify from source](CONTRIBUTING.md#building-from-source) and launch **youtify.exe** with `libmpv-2.dll` in the same folder. The player uses hardware decoding when available and can decode in software. There is no official binary release yet.
+**Windows 10 or 11, x64.** Both downloads include the same player and video decoder. The player uses hardware decoding when available and can decode in software.
+
+- **Installer** — Run `youtify-setup-0.4.2.exe` and open Youtify from the Start menu.
+- **Portable ZIP** — Extract the whole ZIP to a writable folder and open `youtify.exe`. Keep `libmpv-2.dll` and `portable.txt` beside it. The local `data` folder contains private settings and caches.
+
+Version 0.4.2 is unsigned. Windows may show an unknown publisher warning. You can [check the SHA-256 digest](CODE_SIGNING.md) or [build from source](CONTRIBUTING.md#building-from-source).
 
 Close any earlier copy before starting an update. Moving the program folder does not move your sign-ins. See the [Windows test results and known limits](docs/windows-review.md).
 
